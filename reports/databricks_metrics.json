@@ -1,0 +1,54 @@
+{
+  "platform": "Databricks Free Edition (serverless)",
+  "run_ts_utc": "2026-12-22T14:39:58+00:00",
+  "source_table": "workspace.campaign.bank_full",
+  "clean_table": "workspace.campaign.leads_clean",
+  "metrics_table": "workspace.campaign.model_metrics",
+  "rows": 45211,
+  "first_month": "may",
+  "last_month": "nov",
+  "metrics": [
+    {
+      "split": "time",
+      "model": "spark_logistic_regression",
+      "train_rows": 36168,
+      "test_rows": 9043,
+      "roc_auc": 0.6810983565884733,
+      "pr_auc": 0.48440072406754037,
+      "top10_lift": 1.5989023786310104,
+      "run_ts_utc": "2026-12-22T14:39:58+00:00"
+    },
+    {
+      "split": "time",
+      "model": "spark_gbt",
+      "train_rows": 36168,
+      "test_rows": 9043,
+      "roc_auc": 0.609995816655416,
+      "pr_auc": 0.4413482836763438,
+      "top10_lift": 1.7003644551743349,
+      "run_ts_utc": "2026-12-22T14:39:58+00:00"
+    },
+    {
+      "split": "random",
+      "model": "spark_logistic_regression",
+      "train_rows": 36116,
+      "test_rows": 9095,
+      "roc_auc": 0.7678456924913384,
+      "pr_auc": 0.40215820275376335,
+      "top10_lift": 4.007142857142857,
+      "run_ts_utc": "2026-12-22T14:39:58+00:00"
+    },
+    {
+      "split": "random",
+      "model": "spark_gbt",
+      "train_rows": 36116,
+      "test_rows": 9095,
+      "roc_auc": 0.7979515532652052,
+      "pr_auc": 0.4477193666974223,
+      "top10_lift": 4.3247252747252745,
+      "run_ts_utc": "2026-12-22T14:39:58+00:00"
+    }
+  ],
+  "databricks_run_id": 578912710550904,
+  "serverless_environment_version": "4"
+}

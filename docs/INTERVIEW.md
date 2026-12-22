@@ -10,7 +10,7 @@ All numbers below come from `reports/metrics.json` / `reports/lift_table.csv`.
 | `prep_spark.py` | PySpark: cast types, drop `duration`, label `y`, `age_band`, `previously_contacted`, `campaign_bucket`, `row_idx` | Same code runs on Databricks at scale | Final write via pandas (`toPandas`) because Spark writes on Windows need winutils |
 | `train.py` | LogReg champion vs XGBoost challenger, time + random split | Tests if complexity pays; time split is the honest test | No tuning, one seed, no calibration |
 | `export_powerbi.py` | CSV extracts + matplotlib previews | Business view of response rates and lift | `.pbix` not built yet |
-| `databricks/` notebook | Same prep + train on Databricks | Shows the scale-out path | Not yet run on Databricks |
+| `databricks/` notebook | Same Spark prep + Spark ML LogReg/GBT on Databricks | Shows the scale-out path | Ran on Databricks Free Edition serverless (2026-12-22) |
 
 ## Headline results
 
