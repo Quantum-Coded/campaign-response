@@ -1,0 +1,32 @@
+table 'Dim Calls'
+	lineageTag: 03c9ab7c-923e-5e31-925b-156e5fe9b642
+
+	column 'Calls Key'
+		dataType: string
+		isHidden
+		lineageTag: 2ca81643-e594-5f90-9940-d1c418e1d20c
+		summarizeBy: none
+		sourceColumn: Calls Key
+
+	column 'Calls Bucket'
+		dataType: string
+		lineageTag: e6e60f5e-e0b8-58ab-9cb8-6c1e1c816612
+		summarizeBy: none
+		sourceColumn: Calls Bucket
+		sortByColumn: 'Calls Order'
+
+	column 'Calls Order'
+		dataType: int64
+		isHidden
+		lineageTag: 75d20ecd-bc52-5cd8-86c7-3434809a55dd
+		summarizeBy: none
+		sourceColumn: Calls Order
+
+	partition 'Dim Calls' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Calls Key" = text, #"Calls Bucket" = text, #"Calls Order" = Int64.Type], {{"1", "1 call", 1}, {"2", "2 calls", 2}, {"3", "3 calls", 3}, {"4", "4 calls", 4}, {"5", "5 calls", 5}, {"6", "6 calls", 6}, {"7", "7 calls", 7}, {"8", "8 calls", 8}, {"9", "9 calls", 9}, {"10+", "10+ calls", 10}})
+				in
+				    Source
+

@@ -122,9 +122,9 @@ score finds about 4.5 times as many interested customers per call as calling at 
 
 ## Power BI dashboard
 
-[![Campaign Response Dashboard](powerbi/screenshots/dashboard.png)](powerbi/)
+[![Campaign Response Dashboard: Executive Overview](powerbi/screenshots/01_executive_overview.png)](powerbi/)
 
-Response by channel, job, age band and number of calls, plus the XGBoost decile lift chart. Details and how to open it: [`powerbi/`](powerbi/).
+A four-page Power BI report: Executive Overview, Segments, Model Performance and a Job Detail drill-through page. It sits on a star-schema model with a DAX measures table (RANKX, cumulative gains, lift, a what-if call cap, dynamic titles) and a custom theme. All pages, the feature list and the DAX are in [`powerbi/`](powerbi/).
 
 ## 6. Power BI exports
 

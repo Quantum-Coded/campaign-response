@@ -1,0 +1,62 @@
+table 'Model Metrics'
+	lineageTag: 7ce3bdcd-0ebe-5b51-9ed5-8cb07baa45a5
+
+	column Split
+		dataType: string
+		lineageTag: d1f5bc0c-1813-557c-bcb1-3674167e6aaf
+		summarizeBy: none
+		sourceColumn: Split
+
+	column Model
+		dataType: string
+		lineageTag: 788635fd-2327-516d-83a7-012adbd53ce1
+		summarizeBy: none
+		sourceColumn: Model
+
+	column 'Test Base Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 373cc45d-9ac2-555f-9a2a-b111c226379c
+		summarizeBy: none
+		sourceColumn: Test Base Rate
+
+	column ROC-AUC
+		dataType: double
+		formatString: 0.000
+		lineageTag: 8a8e2249-9b1d-5d1a-a310-e79d8ec59f85
+		summarizeBy: none
+		sourceColumn: ROC-AUC
+
+	column PR-AUC
+		dataType: double
+		formatString: 0.000
+		lineageTag: a03f7df0-9812-52b5-96cb-6839f9e23936
+		summarizeBy: none
+		sourceColumn: PR-AUC
+
+	column 'Lift @ Top Decile'
+		dataType: double
+		formatString: 0.00x
+		lineageTag: 8419d71b-5d98-5591-81f2-fefc2b65f390
+		summarizeBy: none
+		sourceColumn: Lift @ Top Decile
+
+	column 'Responders Captured @ Top Decile'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 92c0a810-d752-5dcd-a8f6-3ce91e2479d3
+		summarizeBy: none
+		sourceColumn: Responders Captured @ Top Decile
+
+	partition 'Model Metrics' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\model_metrics.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"split", type text}, {"model", type text}, {"test_base_rate", type number}, {"roc_auc", type number}, {"pr_auc", type number}, {"top10_lift", type number}, {"top10_share_of_responders", type number}}, "en-US"),
+				    Labels = Table.AddColumn(Table.AddColumn(Typed, "Split", each if [split] = "random" then "Random 80/20" else "Out-of-time", type text), "Model", each if [model] = "xgboost" then "XGBoost (challenger)" else "Logistic regression (champion)", type text),
+				    Result = Table.RenameColumns(Table.SelectColumns(Labels, {"Split", "Model", "test_base_rate", "roc_auc", "pr_auc", "top10_lift", "top10_share_of_responders"}), {{"test_base_rate", "Test Base Rate"}, {"roc_auc", "ROC-AUC"}, {"pr_auc", "PR-AUC"}, {"top10_lift", "Lift @ Top Decile"}, {"top10_share_of_responders", "Responders Captured @ Top Decile"}})
+				in
+				    Result
+

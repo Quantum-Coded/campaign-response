@@ -1,0 +1,165 @@
+table _Measures
+	lineageTag: 2f60c5fb-35fd-52d3-8e89-28e9527dc040
+
+	measure Leads = COUNTROWS ( 'Fact Leads' )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: b0fa7f18-41b9-59f7-9276-9b8ee44f45a1
+
+	measure Responders = SUM ( 'Fact Leads'[y] )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 27bbb415-c45f-532f-9edb-d51695410a07
+
+	measure 'Response Rate' = DIVIDE ( [Responders], [Leads] )
+		formatString: 0.0%
+		displayFolder: Core
+		lineageTag: 3b3fceaa-6221-5faf-9500-ca271aad800e
+
+	measure 'Portfolio Response Rate' = CALCULATE ( [Response Rate], REMOVEFILTERS () )
+		formatString: 0.0%
+		displayFolder: Benchmark
+		lineageTag: 2bf0d52d-2d4a-5ecf-9e11-eca7b75825f5
+
+	measure 'Rate vs Avg (pp)' = [Response Rate] - [Portfolio Response Rate]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Benchmark
+		lineageTag: 49426509-cdd6-58bc-a0e7-fbbcc14b20b8
+
+	measure 'Rate Index' = DIVIDE ( [Response Rate], [Portfolio Response Rate] ) * 100
+		formatString: 0
+		displayFolder: Benchmark
+		lineageTag: b8ecf410-e780-5bc5-bf01-ba0e444f5d2f
+
+	measure 'Job Rank' =
+			IF (
+			    HASONEVALUE ( 'Dim Job'[Job] ),
+			    RANKX ( ALL ( 'Dim Job'[Job] ), [Response Rate], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Benchmark
+		lineageTag: 3b158562-f66c-5cf2-ac5b-8989f37ddec4
+
+	measure 'Dashboard Title' =
+			VAR _ch = IF ( ISFILTERED ( 'Dim Channel'[Channel] ), CONCATENATEX ( VALUES ( 'Dim Channel'[Channel] ), 'Dim Channel'[Channel], ", " ), "All channels" )
+			VAR _jobN = COUNTROWS ( VALUES ( 'Dim Job'[Job] ) )
+			VAR _job = IF ( ISFILTERED ( 'Dim Job'[Job] ), IF ( _jobN > 2, _jobN & " jobs", CONCATENATEX ( VALUES ( 'Dim Job'[Job] ), 'Dim Job'[Job], ", " ) ), "All jobs" )
+			VAR _age = IF ( ISFILTERED ( 'Dim Age Band'[Age Band] ), "Age " & CONCATENATEX ( VALUES ( 'Dim Age Band'[Age Band] ), 'Dim Age Band'[Age Band], ", " ), "All ages" )
+			VAR _mon = IF ( ISFILTERED ( 'Calendar'[Month] ), FORMAT ( MIN ( 'Calendar'[Date] ), "MMM yyyy" ) & " - " & FORMAT ( MAX ( 'Calendar'[Date] ), "MMM yyyy" ), "May 2008 - Nov 2010" )
+			RETURN
+			    "Showing: " & _ch & "  |  " & _job & "  |  " & _age & "  |  " & _mon
+		displayFolder: Titles
+		lineageTag: 24a6fb98-98b7-5b06-974e-a789cbf719a7
+
+	measure 'Trend Title' = "Response rate by campaign month (" & FORMAT ( [Leads], "#,0" ) & " leads in view)"
+		displayFolder: Titles
+		lineageTag: f7cb2ce3-b8f1-5eea-bc8c-ba5f10f3fc7f
+
+	measure 'Job Detail Title' = "Job detail: " & SELECTEDVALUE ( 'Dim Job'[Job], "multiple jobs" )
+		displayFolder: Titles
+		lineageTag: 04ad7666-1c2e-55a6-810c-9cf173b9dd4d
+
+	measure 'Max Calls Value' = SELECTEDVALUE ( 'Max Calls'[Max Calls], 99 )
+		formatString: 0
+		displayFolder: What-if
+		lineageTag: f1f4691b-a9de-5212-9b01-0cdec8c2e82b
+
+	measure 'Leads within Call Cap' =
+			VAR _cap = [Max Calls Value]
+			RETURN
+			    CALCULATE ( [Leads], 'Fact Leads'[campaign] <= _cap )
+		formatString: #,0
+		displayFolder: What-if
+		lineageTag: 79b72f5e-3300-56af-ad9d-eff325ed0252
+
+	measure 'Responders within Call Cap' =
+			VAR _cap = [Max Calls Value]
+			RETURN
+			    CALCULATE ( [Responders], 'Fact Leads'[campaign] <= _cap )
+		formatString: #,0
+		displayFolder: What-if
+		lineageTag: 1e024fdd-a231-5e5d-aaf0-1bc47bc8fd81
+
+	measure 'Responders Retained %' = DIVIDE ( [Responders within Call Cap], [Responders] )
+		formatString: 0.0%
+		displayFolder: What-if
+		lineageTag: a0416dcb-bc2d-5e73-b518-f0a33edbf3b7
+
+	measure 'Calls Avoided' =
+			VAR _cap = [Max Calls Value]
+			RETURN
+			    SUMX ( 'Fact Leads', MAX ( 0, 'Fact Leads'[campaign] - _cap ) )
+		formatString: #,0
+		displayFolder: What-if
+		lineageTag: 7aca7169-372e-5486-ab60-24f97fefd508
+
+	measure 'Scored Leads' = COUNTROWS ( 'Model Scores' )
+		formatString: #,0
+		displayFolder: Model
+		lineageTag: aa0c5d38-4c6c-5db2-88e4-3b99f89fd981
+
+	measure 'Scored Responders' = SUM ( 'Model Scores'[y] )
+		formatString: #,0
+		displayFolder: Model
+		lineageTag: 500e79af-9f26-52fb-8f75-68e18d79fad2
+
+	measure 'Scored Response Rate' = DIVIDE ( [Scored Responders], [Scored Leads] )
+		formatString: 0.0%
+		displayFolder: Model
+		lineageTag: 3fe38198-1728-577c-9b7e-f38497d8fcca
+
+	measure Lift = DIVIDE ( [Scored Response Rate], CALCULATE ( [Scored Response Rate], REMOVEFILTERS ( 'Model Scores'[Decile] ) ) )
+		formatString: 0.00x
+		displayFolder: Model
+		lineageTag: 6b686e3c-a82a-5d47-8d8f-58d805c3c513
+
+	measure 'Top-10% Lift' = CALCULATE ( [Lift], 'Model Scores'[Decile] = 1 )
+		formatString: 0.00x
+		displayFolder: Model
+		lineageTag: 7ac2a8b1-018b-5140-a13c-b084f8f2a63a
+
+	measure 'Top-10% Lift (XGBoost)' = CALCULATE ( [Top-10% Lift], 'Model Scores'[Model] = "XGBoost", 'Model Scores'[Split] = "Random 80/20" )
+		formatString: 0.00x
+		displayFolder: Model
+		lineageTag: 2652695a-0187-549a-95c6-dfdd43b89c8a
+
+	measure 'Cum Responders %' =
+			VAR _d = MAX ( 'Model Scores'[Decile] )
+			VAR _total = CALCULATE ( [Scored Responders], REMOVEFILTERS ( 'Model Scores'[Decile] ) )
+			VAR _upto = CALCULATE ( [Scored Responders], 'Model Scores'[Decile] <= _d, REMOVEFILTERS ( 'Model Scores'[Decile] ) )
+			RETURN
+			    DIVIDE ( _upto, _total )
+		formatString: 0%
+		displayFolder: Model
+		lineageTag: 636394e9-fcc6-58b5-b07c-1c426283d7f3
+
+	measure 'Gains XGBoost' = CALCULATE ( [Cum Responders %], 'Model Scores'[Model] = "XGBoost" )
+		formatString: 0%
+		displayFolder: Model
+		lineageTag: bf308f43-2598-57ce-80a8-2b150f53213c
+
+	measure 'Gains Logistic' = CALCULATE ( [Cum Responders %], 'Model Scores'[Model] = "Logistic regression" )
+		formatString: 0%
+		displayFolder: Model
+		lineageTag: 29f314e8-31c8-5be3-9809-13b8d9e0b7d5
+
+	measure 'Random Baseline' = DIVIDE ( MAX ( 'Model Scores'[Decile] ), 10 )
+		formatString: 0%
+		displayFolder: Model
+		lineageTag: 8ce03e1a-3cbd-5466-9b66-7f910e3b6013
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: e556dcaf-fb1e-5cae-9e53-af54119b04ee
+		summarizeBy: none
+		sourceColumn: Column1
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column1 = text], {})
+				in
+				    Source
+

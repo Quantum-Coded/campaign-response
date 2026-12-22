@@ -1,0 +1,24 @@
+relationship 2c3487d8-b23b-5137-add4-fbb969d89882
+	fromColumn: 'Fact Leads'.contact
+	toColumn: 'Dim Channel'.'Channel Key'
+
+relationship 53b6cacc-e918-545e-b202-b93fd923ab60
+	fromColumn: 'Fact Leads'.job
+	toColumn: 'Dim Job'.'Job Key'
+
+relationship 943edf6f-573b-586b-9a46-eed4364d295b
+	fromColumn: 'Fact Leads'.age_band
+	toColumn: 'Dim Age Band'.'Age Band'
+
+relationship a17f6f14-929c-531b-a622-db74eef36793
+	fromColumn: 'Fact Leads'.campaign_bucket
+	toColumn: 'Dim Calls'.'Calls Key'
+
+relationship 627e3a51-ad7b-58ae-934f-c141b40709c7
+	fromColumn: 'Fact Leads'.campaign_month
+	toColumn: Calendar.Date
+
+relationship e551c579-af83-5003-a793-fa3aad359027
+	fromColumn: 'Model Scores'.row_idx
+	toColumn: 'Fact Leads'.row_idx
+

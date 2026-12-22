@@ -1,0 +1,116 @@
+table 'Fact Leads'
+	lineageTag: 2e5c6b84-0588-501b-8420-0bd31fb44b0b
+
+	column row_idx
+		dataType: int64
+		isHidden
+		lineageTag: 9a3b05ab-5980-557b-8ce9-50622f10f64a
+		summarizeBy: none
+		sourceColumn: row_idx
+
+	column age
+		dataType: int64
+		lineageTag: fa6d68d8-bf43-5a58-a46d-c89b28e58643
+		summarizeBy: none
+		sourceColumn: age
+
+	column job
+		dataType: string
+		isHidden
+		lineageTag: a586ce9d-f49a-583d-ad11-648c4e91e60d
+		summarizeBy: none
+		sourceColumn: job
+
+	column contact
+		dataType: string
+		isHidden
+		lineageTag: 6a13aa35-e7f8-5556-bc0d-265e18ae4baa
+		summarizeBy: none
+		sourceColumn: contact
+
+	column age_band
+		dataType: string
+		isHidden
+		lineageTag: 40c86726-e769-5d3e-83bc-b7a9352c3bb5
+		summarizeBy: none
+		sourceColumn: age_band
+
+	column campaign_bucket
+		dataType: string
+		isHidden
+		lineageTag: 0b148f7e-6e3c-51fc-a0b2-ab9d5b787d0b
+		summarizeBy: none
+		sourceColumn: campaign_bucket
+
+	column campaign_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: e7dad127-e56d-5fef-ac81-9f1bbb459f44
+		summarizeBy: none
+		sourceColumn: campaign_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column campaign
+		dataType: int64
+		isHidden
+		lineageTag: ca04d153-e7cc-5edc-976b-19dfac12ff06
+		summarizeBy: none
+		sourceColumn: campaign
+
+	column y
+		dataType: int64
+		isHidden
+		lineageTag: 1cf52867-6f1c-53df-b89a-2f3d79a94d70
+		summarizeBy: none
+		sourceColumn: y
+
+	column Marital
+		dataType: string
+		lineageTag: feb3a29b-18d7-5716-b0cc-2ec8c1ac81a3
+		summarizeBy: none
+		sourceColumn: marital
+
+	column Education
+		dataType: string
+		lineageTag: 3ca0368d-cfcd-5e61-9df5-378c5e266295
+		summarizeBy: none
+		sourceColumn: education
+
+	column 'Housing Loan'
+		dataType: string
+		lineageTag: 1fa1aaec-f929-5d48-8987-5796c7ecdbf2
+		summarizeBy: none
+		sourceColumn: housing
+
+	column 'Personal Loan'
+		dataType: string
+		lineageTag: 963d8672-72e4-5e2b-9da1-c45ce3bccf16
+		summarizeBy: none
+		sourceColumn: loan
+
+	column 'Previous Outcome'
+		dataType: string
+		lineageTag: 85c6105d-af5c-5877-abfd-a67eba14fa52
+		summarizeBy: none
+		sourceColumn: poutcome
+
+	column Responded
+		dataType: string
+		lineageTag: 26c71ed5-aa2e-5336-823b-a220f4f1149b
+		summarizeBy: none
+		sourceColumn: Responded
+
+	partition 'Fact Leads' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\leads_clean.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Kept = Table.SelectColumns(Promoted, {"row_idx", "age", "job", "marital", "education", "housing", "loan", "contact", "campaign", "poutcome", "y", "age_band", "campaign_bucket", "campaign_month"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"row_idx", Int64.Type}, {"age", Int64.Type}, {"job", type text}, {"marital", type text}, {"education", type text}, {"housing", type text}, {"loan", type text}, {"contact", type text}, {"campaign", Int64.Type}, {"poutcome", type text}, {"y", Int64.Type}, {"age_band", type text}, {"campaign_bucket", type text}, {"campaign_month", type date}}, "en-US"),
+				    Flag = Table.AddColumn(Typed, "Responded", each if [y] = 1 then "Yes" else "No", type text)
+				in
+				    Flag
+

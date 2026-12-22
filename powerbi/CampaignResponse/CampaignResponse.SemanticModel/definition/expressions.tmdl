@@ -1,4 +1,5 @@
 expression DataFolder = "C:\Users\Dev Gaglani\resume_optimization\campaign-response\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 4b64a517-53d0-5159-bfb0-cd95ebf1e013
+	lineageTag: c5aa5f59-3f13-5741-97d8-0444a3979e88
 
 	annotation PBI_ResultType = Text
+

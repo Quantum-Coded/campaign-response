@@ -1,0 +1,24 @@
+table 'Dim Channel'
+	lineageTag: 13244a81-6e62-5453-b419-62734db93ed3
+
+	column 'Channel Key'
+		dataType: string
+		isHidden
+		lineageTag: c4dc33f8-da74-54ab-8391-697eb8f292b0
+		summarizeBy: none
+		sourceColumn: Channel Key
+
+	column Channel
+		dataType: string
+		lineageTag: c6a6aeaa-5a91-5622-ac95-b1dbfdc1519b
+		summarizeBy: none
+		sourceColumn: Channel
+
+	partition 'Dim Channel' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Channel Key" = text, Channel = text], {{"cellular", "Cellular"}, {"telephone", "Telephone"}, {"unknown", "Unknown"}})
+				in
+				    Source
+

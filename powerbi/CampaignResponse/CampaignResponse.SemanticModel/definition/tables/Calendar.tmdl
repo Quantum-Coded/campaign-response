@@ -1,0 +1,43 @@
+table Calendar
+	lineageTag: 0819814e-ec44-5d60-bd78-e37ea52caea4
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isHidden
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 2639904c-da9e-537c-a33b-852540131960
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		lineageTag: df1b98ab-14d0-5e1b-b8e9-acb22a4c9e5c
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column Month
+		dataType: string
+		lineageTag: b0f4cb4b-7278-5b03-aec4-ac8044f73fb4
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month Key'
+
+	column 'Month Key'
+		dataType: int64
+		isHidden
+		lineageTag: 4f5f861e-93a0-54e3-b0f6-ed7253a2dd2a
+		summarizeBy: none
+		sourceColumn: [Month Key]
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2008, 5, 1 ), DATE ( 2010, 11, 30 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month", FORMAT ( [Date], "MMM yyyy" ),
+				    "Month Key", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+				)
+

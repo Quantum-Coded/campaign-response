@@ -1,4 +1,5 @@
 """Export CSVs for a Power BI dashboard + matplotlib PREVIEW charts (not Power BI)."""
+import json
 import shutil
 from pathlib import Path
 
@@ -25,9 +26,35 @@ def rate_by(df, col):
     return t
 
 
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def add_campaign_month(df):
+    """The UCI file is documented as ordered by date, May 2008 to November 2010, but has no year.
+    Infer the year from row order: it goes up by one each time the month number wraps around."""
+    df = df.sort_values("row_idx").reset_index(drop=True)
+    m = df["month"].map({k: i + 1 for i, k in enumerate(MONTHS)})
+    year = 2008 + (m.diff() < 0).cumsum()
+    df["campaign_month"] = pd.to_datetime(dict(year=year, month=m, day=1)).dt.strftime("%Y-%m-%d")
+    return df
+
+
+def export_model_outputs():
+    """Per-lead test scores and the champion/challenger metrics table, for the Model Performance page."""
+    shutil.copy(ROOT / "reports" / "test_scores.csv", OUT / "scored_leads.csv")
+    m = json.loads((ROOT / "reports" / "metrics.json").read_text())
+    rows = [{"split": split, "model": model, "test_base_rate": s["test_base_response_rate"],
+             "roc_auc": v["roc_auc"], "pr_auc": v["pr_auc"], "top10_lift": v["top10_lift"],
+             "top10_share_of_responders": v["top10_share_of_responders"]}
+            for split, s in m["splits"].items() for model, v in s["models"].items()]
+    pd.DataFrame(rows).to_csv(OUT / "model_metrics.csv", index=False)
+    print("Wrote scored_leads.csv and model_metrics.csv")
+
+
 def main():
     df = pd.read_csv(ROOT / "data" / "processed" / "bank_clean.csv", dtype={"campaign_bucket": str})
     OUT.mkdir(parents=True, exist_ok=True); PREV.mkdir(parents=True, exist_ok=True)
+    df = add_campaign_month(df)
     df.to_csv(OUT / "leads_clean.csv", index=False)
     specs = {"contact": "response_by_contact_channel", "job": "response_by_job",
              "age_band": "response_by_age_band", "campaign_bucket": "response_by_calls_in_campaign"}
@@ -52,6 +79,7 @@ def main():
            ylabel="Lift", xticks=range(1, 11))
     ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(PREV / "decile_lift.png", dpi=110)
     print("Wrote decile_lift.csv and previews")
+    export_model_outputs()
 
 
 if __name__ == "__main__":

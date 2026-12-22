@@ -1,0 +1,25 @@
+table 'Dim Age Band'
+	lineageTag: ec5fccb6-1e7a-5175-a607-4770485036c3
+
+	column 'Age Band'
+		dataType: string
+		lineageTag: f2202f6f-564c-5189-80eb-9e4ce0fc68f5
+		summarizeBy: none
+		sourceColumn: Age Band
+		sortByColumn: 'Age Band Order'
+
+	column 'Age Band Order'
+		dataType: int64
+		isHidden
+		lineageTag: a4bfcb8b-5490-5b5a-b36d-f6a3dd925e06
+		summarizeBy: none
+		sourceColumn: Age Band Order
+
+	partition 'Dim Age Band' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Age Band" = text, #"Age Band Order" = Int64.Type], {{"18-24", 1}, {"25-34", 2}, {"35-44", 3}, {"45-54", 4}, {"55-64", 5}, {"65+", 6}})
+				in
+				    Source
+

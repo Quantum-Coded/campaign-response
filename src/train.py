@@ -4,7 +4,7 @@ Splits:
   time   : first 80% of rows (file is in date order) train, last 20% test
   random : stratified 80/20, seed 42
 Metrics: ROC-AUC, PR-AUC, test base rate, top-10% lift, decile lift table.
-Outputs: reports/metrics.json, reports/lift_table.csv, reports/*.png
+Outputs: reports/metrics.json, reports/lift_table.csv, reports/test_scores.csv, reports/*.png
 """
 import json
 from pathlib import Path
@@ -68,11 +68,16 @@ def make_models(y_train):
     }
 
 
-def decile_table(y_true, score):
+def score_deciles(y_true, score):
+    """Rank-based deciles, decile 1 = highest scores."""
     df = pd.DataFrame({"y": np.asarray(y_true), "score": score})
-    # rank-based deciles, decile 1 = highest scores
     order = df["score"].rank(method="first", ascending=False)
     df["decile"] = np.ceil(order / len(df) * 10).astype(int)
+    return df
+
+
+def decile_table(y_true, score):
+    df = score_deciles(y_true, score)
     base = df["y"].mean()
     t = df.groupby("decile").agg(leads=("y", "size"), responders=("y", "sum"),
                                  response_rate=("y", "mean")).reset_index()
@@ -95,7 +100,7 @@ def main():
     REPORTS.mkdir(exist_ok=True)
     metrics = {"n_rows": int(len(df)), "overall_response_rate": float(df["y"].mean()),
                "features": CATEGORICAL + NUMERIC, "dropped": ["duration"], "splits": {}}
-    lift_rows = []
+    lift_rows, score_frames = [], []
     fig_roc, axes_roc = plt.subplots(1, 2, figsize=(11, 4.5))
     fig_lift, axes_lift = plt.subplots(1, 2, figsize=(11, 4.5))
     for i, (name, Xtr, Xte, ytr, yte) in enumerate(splits(df)):
@@ -106,6 +111,10 @@ def main():
             model.fit(Xtr, ytr)
             s = model.predict_proba(Xte)[:, 1]
             t, base = decile_table(yte, s)
+            sc = score_deciles(yte, s)
+            sc.insert(0, "row_idx", df.loc[Xte.index, "row_idx"].to_numpy())
+            sc.insert(0, "model", mname); sc.insert(0, "split", name)
+            score_frames.append(sc)
             top10 = float(t.loc[t["decile"] == 1, "lift"].iloc[0])
             split_m["models"][mname] = {
                 "roc_auc": float(roc_auc_score(yte, s)),
@@ -137,6 +146,7 @@ def main():
     fig_roc.tight_layout(); fig_roc.savefig(REPORTS / "roc_curves.png", dpi=120)
     fig_lift.tight_layout(); fig_lift.savefig(REPORTS / "lift_chart.png", dpi=120)
     pd.DataFrame(lift_rows).to_csv(REPORTS / "lift_table.csv", index=False)
+    pd.concat(score_frames).to_csv(REPORTS / "test_scores.csv", index=False)
     (REPORTS / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print("Wrote reports/metrics.json, reports/lift_table.csv, reports/roc_curves.png, reports/lift_chart.png")
 

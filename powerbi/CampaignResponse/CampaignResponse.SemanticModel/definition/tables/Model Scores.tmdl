@@ -1,0 +1,54 @@
+table 'Model Scores'
+	lineageTag: 860cb131-c8b4-5ddb-820d-105f5ee58a61
+
+	column Split
+		dataType: string
+		lineageTag: b4ba7fdd-fcca-52cb-baa2-1cdc3c471dc5
+		summarizeBy: none
+		sourceColumn: Split
+
+	column Model
+		dataType: string
+		lineageTag: 798c435e-9ef3-5211-80ec-3e248ee83b9c
+		summarizeBy: none
+		sourceColumn: Model
+
+	column row_idx
+		dataType: int64
+		isHidden
+		lineageTag: e6c28cb2-cc08-5240-b14e-d48f2fce8e90
+		summarizeBy: none
+		sourceColumn: row_idx
+
+	column y
+		dataType: int64
+		isHidden
+		lineageTag: 29535aee-68dc-5090-9a95-b1030c96b49f
+		summarizeBy: none
+		sourceColumn: y
+
+	column Score
+		dataType: double
+		formatString: 0.000
+		lineageTag: 18024b86-17ce-5389-b914-2dd43c3bc636
+		summarizeBy: none
+		sourceColumn: Score
+
+	column Decile
+		dataType: int64
+		lineageTag: 66a2aa6c-652f-59d8-b5d1-dcc70bb6e54d
+		summarizeBy: none
+		sourceColumn: Decile
+
+	partition 'Model Scores' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\scored_leads.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"split", type text}, {"model", type text}, {"row_idx", Int64.Type}, {"y", Int64.Type}, {"score", type number}, {"decile", Int64.Type}}, "en-US"),
+				    Labels = Table.AddColumn(Table.AddColumn(Typed, "Split", each if [split] = "random" then "Random 80/20" else "Out-of-time", type text), "Model", each if [model] = "xgboost" then "XGBoost" else "Logistic regression", type text),
+				    Result = Table.RenameColumns(Table.SelectColumns(Labels, {"Split", "Model", "row_idx", "y", "score", "decile"}), {{"score", "Score"}, {"decile", "Decile"}})
+				in
+				    Result
+

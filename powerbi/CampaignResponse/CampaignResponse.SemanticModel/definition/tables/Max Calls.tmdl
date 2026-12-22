@@ -1,0 +1,14 @@
+table 'Max Calls'
+	lineageTag: 39798553-cc88-5947-9b40-9fc00903f321
+
+	column 'Max Calls'
+		dataType: int64
+		formatString: 0
+		lineageTag: 306cee86-4005-5e18-bf01-90e545f9a65c
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Max Calls' = calculated
+		mode: import
+		source = GENERATESERIES ( 1, 20, 1 )
+

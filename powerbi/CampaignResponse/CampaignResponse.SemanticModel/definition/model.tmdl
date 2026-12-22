@@ -6,10 +6,22 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["DataFolder", "response_by_contact_channel", "response_by_job", "response_by_age_band", "response_by_calls_in_campaign", "decile_lift"]
+annotation PBI_QueryOrder = ["DataFolder", "_Measures", "Fact Leads", "Dim Channel", "Dim Job", "Dim Age Band", "Dim Calls", "Model Scores", "Model Metrics"]
 
-ref table response_by_contact_channel
-ref table response_by_job
-ref table response_by_age_band
-ref table response_by_calls_in_campaign
-ref table decile_lift
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table 'Fact Leads'
+ref table 'Dim Channel'
+ref table 'Dim Job'
+ref table 'Dim Age Band'
+ref table 'Dim Calls'
+ref table Calendar
+ref table 'Max Calls'
+ref table 'Model Scores'
+ref table 'Model Metrics'
+
+ref cultureInfo en-US
+

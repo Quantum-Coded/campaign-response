@@ -10,5 +10,5 @@ derby.log
 *.pbix.bak
 
 # Power BI project local files
-**/.pbi/localSettings.json
-**/.pbi/cache.abf
+**/.pbi/
+reports/test_scores.csv

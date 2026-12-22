@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "job_detail",
+  "displayName": "Job Detail",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f_job",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim Job"
+              }
+            },
+            "Property": "Job"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "pb_job_detail",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "param_job",
+        "boundFilter": "f_job",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim Job"
+              }
+            },
+            "Property": "Job"
+          }
+        }
+      }
+    ]
+  }
+}

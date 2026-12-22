@@ -1,0 +1,24 @@
+table 'Dim Job'
+	lineageTag: 586ca6b9-4538-53b5-84a7-52fd62fbb8d2
+
+	column 'Job Key'
+		dataType: string
+		isHidden
+		lineageTag: 76ebee26-a4aa-5bbc-bc83-dc9f3e4f3848
+		summarizeBy: none
+		sourceColumn: Job Key
+
+	column Job
+		dataType: string
+		lineageTag: 705198f1-b51f-54fa-8cd2-3ca0fa99c7ba
+		summarizeBy: none
+		sourceColumn: Job
+
+	partition 'Dim Job' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Job Key" = text, Job = text], {{"admin.", "Admin"}, {"blue-collar", "Blue-collar"}, {"entrepreneur", "Entrepreneur"}, {"housemaid", "Housemaid"}, {"management", "Management"}, {"retired", "Retired"}, {"self-employed", "Self-employed"}, {"services", "Services"}, {"student", "Student"}, {"technician", "Technician"}, {"unemployed", "Unemployed"}, {"unknown", "Unknown"}})
+				in
+				    Source
+
