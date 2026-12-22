@@ -1,0 +1,15 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder", "response_by_contact_channel", "response_by_job", "response_by_age_band", "response_by_calls_in_campaign", "decile_lift"]
+
+ref table response_by_contact_channel
+ref table response_by_job
+ref table response_by_age_band
+ref table response_by_calls_in_campaign
+ref table decile_lift

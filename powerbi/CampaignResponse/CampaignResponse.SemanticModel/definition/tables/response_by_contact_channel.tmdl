@@ -1,0 +1,55 @@
+table response_by_contact_channel
+	lineageTag: 55bdc8d6-8df6-5dba-8428-2a41a390ae34
+
+	measure 'Total Leads' = SUM(response_by_contact_channel[leads])
+		formatString: #,0
+		lineageTag: 603e0b70-b2f2-5572-a92c-c60ce4c17f2d
+
+	measure 'Total Responders' = SUM(response_by_contact_channel[responders])
+		formatString: #,0
+		lineageTag: a8680062-4301-5d89-ac10-aad2e5bbc2b6
+
+	measure 'Overall Response Rate' = DIVIDE(SUM(response_by_contact_channel[responders]), SUM(response_by_contact_channel[leads]))
+		formatString: 0.0%
+		lineageTag: 40e9e632-48e0-5d59-aa3d-3eb03451081f
+
+	measure 'Rate by Channel' = DIVIDE(SUM(response_by_contact_channel[responders]), SUM(response_by_contact_channel[leads]))
+		formatString: 0.0%
+		lineageTag: 5113df97-ad59-5b91-adc4-c108ecfe1d51
+
+	column contact
+		dataType: string
+		lineageTag: daaf307a-beb3-5d46-961e-6750e91a65fa
+		summarizeBy: none
+		sourceColumn: contact
+
+	column leads
+		dataType: int64
+		lineageTag: 671db56b-8a0e-52fc-ae36-c75e27f98a33
+		summarizeBy: sum
+		sourceColumn: leads
+
+	column responders
+		dataType: int64
+		lineageTag: 78afe83e-11b5-54b9-9e56-4669fd491738
+		summarizeBy: sum
+		sourceColumn: responders
+
+	column response_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 408315a6-4805-59b5-a6f7-fc45d857fe29
+		summarizeBy: sum
+		sourceColumn: response_rate
+
+	partition response_by_contact_channel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\response_by_contact_channel.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"contact", type text}, {"leads", Int64.Type}, {"responders", Int64.Type}, {"response_rate", type number}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+

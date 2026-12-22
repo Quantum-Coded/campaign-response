@@ -4,7 +4,7 @@
 ![PySpark](https://img.shields.io/badge/PySpark-3.5.3-E25A1C?logo=apachespark&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6.1-F7931E?logo=scikitlearn&logoColor=white)
 ![XGBoost](https://img.shields.io/badge/XGBoost-2.0.3-189AB4)
-![Power BI](https://img.shields.io/badge/Power%20BI-dashboard%20spec-F2C811?logo=powerbi&logoColor=black)
+![Power BI](https://img.shields.io/badge/Power%20BI-dashboard-F2C811?logo=powerbi&logoColor=black)
 ![Databricks](https://img.shields.io/badge/Databricks-ran%20on%20serverless-FF3621?logo=databricks&logoColor=white)
 
 **TL;DR.** Which leads should a call centre call first? On the public UCI Bank Marketing data
@@ -28,7 +28,7 @@ flowchart LR
     E --> F[reports/<br/>metrics.json, lift_table.csv,<br/>ROC + lift PNGs]
     C --> G[export_powerbi.py<br/>CSV extracts + previews]
     E --> G
-    G --> H[Power BI Desktop<br/>see BUILD_DASHBOARD.md]
+    G --> H[Power BI dashboard<br/>powerbi/]
 ```
 
 ## 2. Champion vs challenger
@@ -120,6 +120,12 @@ For a lender, that means: if the call budget only covers 10% of the list, callin
 score finds about 4.5 times as many interested customers per call as calling at random
 (on same-period data; much less on the time split).
 
+## Power BI dashboard
+
+[![Campaign Response Dashboard](powerbi/screenshots/dashboard.png)](powerbi/)
+
+Response by channel, job, age band and number of calls, plus the XGBoost decile lift chart. Details and how to open it: [`powerbi/`](powerbi/).
+
 ## 6. Power BI exports
 
 `src/export_powerbi.py` writes `powerbi/data/*.csv` for a dashboard. The images below are
@@ -142,7 +148,7 @@ score finds about 4.5 times as many interested customers per call as calling at 
 | scikit-learn 1.6.1 | One-hot + scaling, logistic regression, metrics, splits | Standard, explainable champion |
 | XGBoost 2.0.3 | Gradient-boosted trees challenger | Strong on tabular data; tests if a complex model is worth it |
 | matplotlib | ROC, lift and preview charts | Simple, reproducible PNGs |
-| Power BI | Dashboard for business users (spec + CSVs) | Tool a business team would read |
+| Power BI | Dashboard for business users ([powerbi/](powerbi/)) | Tool a business team would read |
 | Databricks (Free Edition, serverless) | Notebook: Spark prep -> Delta tables, Spark ML LogReg + GBT | Ran there; same code scales to large lead tables |
 
 ## 8. Data and why `duration` is dropped
@@ -205,7 +211,7 @@ campaign-response/
 |---|---|
 | Local pipeline (download -> Spark -> train -> exports) | Ran end to end on Windows, Python 3.10, Java 17 |
 | Databricks | PySpark prep and Spark ML models ran on Databricks Free Edition (serverless) on 2026-12-22; metrics in `reports/databricks_metrics.json` |
-| Power BI `.pbix` | **Not built yet**; CSVs + step-by-step spec ready |
+| Power BI dashboard | **Built**: Power BI Project in [`powerbi/CampaignResponse/`](powerbi/CampaignResponse/), screenshot below and in [`powerbi/`](powerbi/) |
 | Spark ML models | LogisticRegression + GBTClassifier on Databricks (section 4b); local headline numbers are scikit-learn/XGBoost |
 
 ## 13. Citation

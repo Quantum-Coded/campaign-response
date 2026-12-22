@@ -1,0 +1,43 @@
+table response_by_age_band
+	lineageTag: 7fef3e62-d0d1-528f-96c3-57c6db77452c
+
+	measure 'Rate by Age Band' = DIVIDE(SUM(response_by_age_band[responders]), SUM(response_by_age_band[leads]))
+		formatString: 0.0%
+		lineageTag: 6ee15e7a-9f6f-5e2c-876f-115554f899a5
+
+	column age_band
+		dataType: string
+		lineageTag: 3533fd34-8a08-5e01-a895-4c34af65e6de
+		summarizeBy: none
+		sourceColumn: age_band
+
+	column leads
+		dataType: int64
+		lineageTag: e111c954-a6bb-5b21-b1a1-c60086254240
+		summarizeBy: sum
+		sourceColumn: leads
+
+	column responders
+		dataType: int64
+		lineageTag: f66eb937-7fc7-58fc-b8b5-301fc0a99fae
+		summarizeBy: sum
+		sourceColumn: responders
+
+	column response_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 106a6e87-773f-5755-ae32-86b8a1e7d479
+		summarizeBy: sum
+		sourceColumn: response_rate
+
+	partition response_by_age_band = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\response_by_age_band.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"age_band", type text}, {"leads", Int64.Type}, {"responders", Int64.Type}, {"response_rate", type number}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+

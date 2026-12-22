@@ -8,3 +8,7 @@ metastore_db/
 derby.log
 .env
 *.pbix.bak
+
+# Power BI project local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
