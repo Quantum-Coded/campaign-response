@@ -1,0 +1,75 @@
+{
+  "n_rows": 45211,
+  "overall_response_rate": 0.11698480458295547,
+  "features": [
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "poutcome",
+    "age",
+    "balance",
+    "day",
+    "campaign",
+    "pdays",
+    "previous",
+    "previously_contacted"
+  ],
+  "dropped": [
+    "duration"
+  ],
+  "splits": {
+    "time": {
+      "n_train": 36168,
+      "n_test": 9043,
+      "train_response_rate": 0.06726940942269409,
+      "test_base_response_rate": 0.31582439455932765,
+      "models": {
+        "logistic_regression": {
+          "roc_auc": 0.6849858902668874,
+          "pr_auc": 0.4889282764159022,
+          "top10_response_rate": 0.5088495575221239,
+          "top10_lift": 1.6111787635408146,
+          "top10_share_of_responders": 0.16106442577030813
+        },
+        "xgboost": {
+          "roc_auc": 0.6513885738552734,
+          "pr_auc": 0.4644587567400964,
+          "top10_response_rate": 0.5508849557522124,
+          "top10_lift": 1.7442761396594038,
+          "top10_share_of_responders": 0.17436974789915966
+        }
+      },
+      "winner_by_pr_auc": "logistic_regression",
+      "winner_by_top10_lift": "xgboost"
+    },
+    "random": {
+      "n_train": 36168,
+      "n_test": 9043,
+      "train_response_rate": 0.11698186241981863,
+      "test_base_response_rate": 0.11699657193409267,
+      "models": {
+        "logistic_regression": {
+          "roc_auc": 0.7722374063846082,
+          "pr_auc": 0.40941075477911437,
+          "top10_response_rate": 0.48451327433628316,
+          "top10_lift": 4.14126043461532,
+          "top10_share_of_responders": 0.41398865784499056
+        },
+        "xgboost": {
+          "roc_auc": 0.8032846322203849,
+          "pr_auc": 0.4644684886142024,
+          "top10_response_rate": 0.5232300884955752,
+          "top10_lift": 4.47218307208458,
+          "top10_share_of_responders": 0.44706994328922495
+        }
+      },
+      "winner_by_pr_auc": "xgboost",
+      "winner_by_top10_lift": "xgboost"
+    }
+  }
+}
